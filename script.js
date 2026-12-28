@@ -7,6 +7,11 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 1000);
 
+window.addEventListener("DOMContentLoaded", () => {
+  const gpsButton = document.getElementById("gpsButton");
+  if (gpsButton) gpsButton.addEventListener("click", startGPS);
+});
+
 function showGpsError(error) {
   const status = document.getElementById("gpsStatus");
   const device = document.getElementById("gpsDeviceStatus");
@@ -33,6 +38,7 @@ function showGpsPosition(position) {
 
 function startGPS() {
   const status = document.getElementById("gpsStatus");
+  status.textContent = "GPS button clicked. Checking location access...";
   if (!window.isSecureContext) {
     status.textContent = "Open the website using its https:// address. Location is blocked on insecure pages.";
     return;
