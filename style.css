@@ -7,7 +7,9 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #101b17;
+    background:
+        linear-gradient(180deg, rgba(255, 153, 51, 0.20) 0%, rgba(16, 27, 23, 0.96) 27%, rgba(16, 27, 23, 0.98) 70%, rgba(19, 136, 8, 0.20) 100%),
+        #101b17;
     color: white;
 }
 
@@ -19,11 +21,12 @@ body {
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
-    border-bottom: 2px solid #477b55;
+    border-bottom: 4px solid transparent;
+    border-image: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%) 1;
 }
 
 .topbar h1 {
-    color: #a6e3a1;
+    color: #ffbd75;
     margin-bottom: 7px;
 }
 
