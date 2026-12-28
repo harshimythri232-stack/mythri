@@ -102,9 +102,21 @@ function simulateEmergency() {
   analyseSafety({heartRate:145,bodyTemp:38.8,oxygen:88,steps:2450,sleep:3.5,environmentTemp:42,humidity:90,movement:"Stopped",emergency:true});
 }
 function addEvent(status, message) {
-  events.unshift({time:new Date().toLocaleTimeString(),status,message});
+  const time = new Date().toLocaleTimeString();
+  events.unshift({time,status,message});
   events = events.slice(0,10);
   displayHistory();
+
+  const baseStatus = document.getElementById("baseCampStatus");
+  const baseAlert = document.getElementById("baseCampAlert");
+  if (baseStatus && baseAlert) {
+    const isAlert = status !== "SAFE";
+    baseStatus.textContent = isAlert ? "ATTENTION REQUIRED — DEMO ALERT" : "Monitoring demo data — no real soldier connected";
+    baseStatus.className = isAlert ? "basecamp-status warning" : "basecamp-status";
+    baseAlert.textContent = isAlert
+      ? "DEMO ALERT | Soldier JG-001 | " + status + " | " + time + " | " + message
+      : "No unusual demo readings. Last check: " + time;
+  }
 }
 function displayHistory() {
   const history = document.getElementById("eventHistory");
