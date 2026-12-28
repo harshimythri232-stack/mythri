@@ -117,32 +117,40 @@ async function playAlertSound(status) {
     if (alertAudioContext.state !== "running") await alertAudioContext.resume();
 
     const emergency = status === "EMERGENCY DEMO";
-    const warningNotes = [660, 784, 988, 784, 660];
-    const emergencyNotes = [880, 1175, 988, 1319, 1175, 880, 1319, 1175];
-    const notes = emergency ? emergencyNotes : warningNotes;
-    const beat = emergency ? 0.19 : 0.34;
-    const repeats = emergency ? 3 : 2;
-    const now = alertAudioContext.currentTime + 0.05;
+    const duration = emergency ? 4.8 : 3.2;
+    const startAt = alertAudioContext.currentTime + 0.08;
+    const oscillator = alertAudioContext.createOscillator();
+    const gain = alertAudioContext.createGain();
+    const filter = alertAudioContext.createBiquadFilter();
 
-    for (let repeat = 0; repeat < repeats; repeat++) {
-      notes.forEach((frequency, index) => {
-        const oscillator = alertAudioContext.createOscillator();
-        const gain = alertAudioContext.createGain();
-        const noteStart = now + (repeat * notes.length + index) * beat;
-        oscillator.type = emergency ? "sawtooth" : "triangle";
-        oscillator.frequency.setValueAtTime(frequency, noteStart);
-        gain.gain.setValueAtTime(0.0001, noteStart);
-        gain.gain.exponentialRampToValueAtTime(emergency ? 0.16 : 0.11, noteStart + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + beat * 0.82);
-        oscillator.connect(gain);
-        gain.connect(alertAudioContext.destination);
-        oscillator.start(noteStart);
-        oscillator.stop(noteStart + beat * 0.85);
-      });
+    oscillator.type = "sawtooth";
+    filter.type = "lowpass";
+    filter.frequency.value = 1500;
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(alertAudioContext.destination);
+
+    const low = emergency ? 520 : 620;
+    const high = emergency ? 1180 : 940;
+    const cycle = emergency ? 0.48 : 0.72;
+    oscillator.frequency.setValueAtTime(low, startAt);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(emergency ? 0.19 : 0.13, startAt + 0.12);
+
+    for (let t = 0; t < duration; t += cycle) {
+      const from = startAt + t;
+      oscillator.frequency.setValueAtTime(low, from);
+      oscillator.frequency.linearRampToValueAtTime(high, from + cycle / 2);
+      oscillator.frequency.linearRampToValueAtTime(low, from + cycle);
     }
+
+    gain.gain.setValueAtTime(emergency ? 0.19 : 0.13, startAt + duration - 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    oscillator.start(startAt);
+    oscillator.stop(startAt + duration + 0.03);
     document.getElementById("soundStatus").textContent = emergency
-      ? "Emergency musical alarm played"
-      : "Warning musical alarm played";
+      ? "Emergency siren played"
+      : "Warning siren played";
   } catch (error) {
     document.getElementById("soundStatus").textContent = "Sound blocked. Click Enable / Test Alert Sound first and check volume.";
     console.warn("Alert sound could not play", error);
@@ -157,21 +165,12 @@ async function enableAndTestSound() {
     }
     if (!alertAudioContext) alertAudioContext = new AudioContextClass();
     if (alertAudioContext.state !== "running") await alertAudioContext.resume();
-    const oscillator = alertAudioContext.createOscillator();
-    const gain = alertAudioContext.createGain();
-    oscillator.type = "sine";
-    oscillator.frequency.value = 800;
-    gain.gain.value = 0.15;
-    oscillator.connect(gain);
-    gain.connect(alertAudioContext.destination);
-    oscillator.start();
-    oscillator.stop(alertAudioContext.currentTime + 0.35);
-    document.getElementById("soundStatus").textContent = "Sound enabled. Test beep played.";
+    document.getElementById("soundStatus").textContent = "Playing warning siren test...";
+    await playAlertSound("WARNING");
   } catch (error) {
     document.getElementById("soundStatus").textContent = "Could not play sound. Check browser and computer volume.";
   }
 }
-
 function addEvent(status, message) {
   if (status !== "SAFE") playAlertSound(status);
   const time = new Date().toLocaleTimeString();
