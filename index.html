@@ -1,134 +1,74 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jungle Guard | Smart Safety System</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jungle Guard | Smart Safety System</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-
 <header class="topbar">
-    <div>
-        <h1>🌿 JUNGLE GUARD</h1>
-        <p>AI-Assisted Remote Personnel Safety System</p>
-    </div>
-    <div class="device">
-        <span class="dot"></span> SIMULATION ACTIVE
-    </div>
+  <div><h1>🌿 JUNGLE GUARD</h1><p>Smart Personnel Safety Monitoring System</p></div>
+  <div class="device"><span class="dot"></span> <span id="connectionStatus">WEBSITE ONLINE</span></div>
 </header>
-
 <main class="container">
-
-    <section class="welcome">
-        <div>
-            <h2>Safety Monitoring Dashboard</h2>
-            <p>Intelligent monitoring for remote forest environments</p>
-        </div>
-        <div id="currentTime"></div>
-    </section>
-
-    <section class="score-section">
-        <div class="score-card">
-            <p>OVERALL SAFETY SCORE</p>
-            <h1 id="safetyScore">95</h1>
-            <h3 id="safetyStatus">SAFE</h3>
-            <p>Simulation-based assessment</p>
-        </div>
-        <div class="alert-card">
-            <h3>AI SAFETY ANALYSIS</h3>
-            <h2 id="alertTitle">All Systems Normal</h2>
-            <p id="alertMessage">
-                No unusual readings detected.
-            </p>
-        </div>
-    </section>
-
-    <h2 class="section-title">Personnel Monitoring</h2>
-
-    <section class="grid">
-
-        <div class="card">
-            <h3>❤️ Health Monitoring</h3>
-            <p>Heart Rate</p>
-            <h2><span id="heartRate">78</span> BPM</h2>
-            <p>Body Temperature</p>
-            <h2><span id="bodyTemp">36.8</span> °C</h2>
-            <span class="status" id="healthStatus">Normal</span>
-        </div>
-
-        <div class="card">
-            <h3>📍 GPS Monitoring</h3>
-            <p>Simulated Location</p>
-            <h2 id="location">Forest Zone A</h2>
-            <p>Movement Status</p>
-            <h2 id="movement">Moving</h2>
-            <span class="status">Simulation GPS</span>
-        </div>
-
-        <div class="card">
-            <h3>🌡️ Environmental Monitoring</h3>
-            <p>Ambient Temperature</p>
-            <h2><span id="environmentTemp">28</span> °C</h2>
-            <p>Humidity</p>
-            <h2><span id="humidity">65</span> %</h2>
-            <span class="status" id="environmentStatus">Normal</span>
-        </div>
-
-        <div class="card">
-            <h3>📡 Device Status</h3>
-            <p>Monitoring System</p>
-            <h2 id="deviceStatus">Online</h2>
-            <p>Data Source</p>
-            <h2>Simulated</h2>
-            <span class="status">Connected</span>
-        </div>
-
-    </section>
-
-    <h2 class="section-title">AI Intelligence Center</h2>
-
-    <section class="card intelligence">
-        <h3>🧠 Intelligent Safety Analysis</h3>
-        <p id="aiExplanation">
-            The system is monitoring simulated readings.
-            No unusual conditions have been detected.
-        </p>
-
-        <div class="button-group">
-            <button onclick="simulateNormal()">Normal Scenario</button>
-            <button onclick="simulateWarning()">Unusual Scenario</button>
-            <button onclick="simulateEmergency()">Emergency Demo</button>
-        </div>
-        <p class="note">
-            These buttons generate fictional readings for demonstration.
-        </p>
-    </section>
-
-    <h2 class="section-title">Safety Event History</h2>
-
-    <section class="card">
-        <div class="history-header">
-            <h3>Recent Events</h3>
-            <button class="clear-btn" onclick="clearHistory()">
-                Clear History
-            </button>
-        </div>
-
-        <div id="eventHistory">
-            <p>No events recorded yet.</p>
-        </div>
-    </section>
-
-    <footer>
-        <p>JUNGLE GUARD | Student Research Prototype</p>
-        <p>Designed for research and educational simulation</p>
-        <p>© 2026 Jungle Guard Project Team</p>
-    </footer>
-
+  <section class="welcome">
+    <div><h2>Safety Monitoring Dashboard</h2><p>Live browser time and location with clearly marked demonstration health readings.</p></div>
+    <div><strong>Current time</strong><p id="currentTime">Loading...</p></div>
+  </section>
+  <section class="score-section">
+    <div class="score-card"><p>DEMO SAFETY SCORE</p><h1 id="safetyScore">95</h1><h3 id="safetyStatus">SAFE</h3><p>Based on the displayed demo readings</p></div>
+    <div class="alert-card"><h3>SAFETY ANALYSIS</h3><h2 id="alertTitle">All Systems Normal</h2><p id="alertMessage">No unusual demo readings detected.</p></div>
+  </section>
+  <h2 class="section-title">Personnel Monitoring</h2>
+  <section class="grid">
+    <div class="card">
+      <h3>❤️ Health Monitoring</h3><span class="status demo-tag">DEMO DATA — NOT FROM A SENSOR</span>
+      <p>Heart Rate</p><h2><span id="heartRate">78</span> BPM</h2>
+      <p>Body Temperature</p><h2><span id="bodyTemp">36.8</span> °C</h2>
+      <p>Blood Oxygen (SpO₂)</p><h2><span id="oxygen">98</span> %</h2>
+      <p>Steps</p><h2 id="steps">2450</h2>
+      <p>Sleep</p><h2><span id="sleep">7.5</span> hours</h2>
+      <span class="status" id="healthStatus">Demo values normal</span>
+    </div>
+    <div class="card">
+      <h3>📍 GPS Monitoring</h3>
+      <p>Location source</p><h2 id="location">Waiting for permission</h2>
+      <p>Coordinates</p><h2 id="coordinates">Not available</h2>
+      <p>Accuracy</p><h2 id="gpsAccuracy">—</h2>
+      <p>Last update</p><h2 id="gpsUpdated">—</h2>
+      <button id="gpsButton" onclick="startGPS()">Share my live location</button>
+      <span class="status" id="gpsStatus">GPS not started</span>
+      <p class="note">Your browser will ask permission. Location is shown on this page and is not sent to a server.</p>
+    </div>
+    <div class="card">
+      <h3>🌡️ Environmental Monitoring</h3><span class="status demo-tag">DEMO DATA</span>
+      <p>Ambient Temperature</p><h2><span id="environmentTemp">28</span> °C</h2>
+      <p>Humidity</p><h2><span id="humidity">65</span> %</h2>
+      <span class="status" id="environmentStatus">Demo values normal</span>
+    </div>
+    <div class="card">
+      <h3>📡 Website Status</h3>
+      <p>Dashboard</p><h2 id="deviceStatus">Online</h2>
+      <p>GPS</p><h2 id="gpsDeviceStatus">Waiting</h2>
+      <p>Health sensor connection</p><h2>Not connected</h2>
+      <span class="status">Website running</span>
+    </div>
+  </section>
+  <h2 class="section-title">Safety Demonstration Controls</h2>
+  <section class="card intelligence">
+    <h3>🧠 Safety Analysis</h3><p id="aiExplanation">The dashboard is ready. Health and environmental values are demonstration data.</p>
+    <div class="button-group">
+      <button onclick="simulateNormal()">Normal Scenario</button>
+      <button onclick="simulateWarning()">Warning Scenario</button>
+      <button onclick="simulateEmergency()">Emergency Demo</button>
+    </div>
+    <p class="note">Scenario buttons change fictional readings for your college demonstration. They do not detect a real medical emergency.</p>
+  </section>
+  <h2 class="section-title">Safety Event History</h2>
+  <section class="card"><div class="history-header"><h3>Recent Events</h3><button class="clear-btn" onclick="clearHistory()">Clear History</button></div><div id="eventHistory"><p>No events recorded yet.</p></div></section>
+  <footer><p>JUNGLE GUARD | Student Research Prototype</p><p>Live GPS requires user permission. Health and environmental values are simulated.</p><p>© 2026 Jungle Guard Project Team</p></footer>
 </main>
-
 <script src="script.js"></script>
 </body>
 </html>
