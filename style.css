@@ -229,3 +229,30 @@ footer {
         width: 94%;
     }
 }
+
+
+.basecamp-panel {
+    border-color: #668b54;
+    background: #20372a;
+}
+.basecamp-status {
+    display: inline-block;
+    margin: 8px 0 14px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: #294e37;
+    color: #b5efba;
+    font-weight: bold;
+}
+.basecamp-status.warning {
+    background: #6a4a24;
+    color: #ffe0a3;
+}
+.basecamp-alert {
+    padding: 14px;
+    border: 1px solid #55745a;
+    border-radius: 8px;
+    background: #14251c;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
