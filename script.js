@@ -114,7 +114,7 @@ function addEvent(status, message) {
     baseStatus.textContent = isAlert ? "ATTENTION REQUIRED — DEMO ALERT" : "Monitoring demo data — no real soldier connected";
     baseStatus.className = isAlert ? "basecamp-status warning" : "basecamp-status";
     baseAlert.textContent = isAlert
-      ? "DEMO ALERT | Soldier JG-001 | " + status + " | " + time + " | " + message
+      ? "DEMO ALERT | Soldier Tanav (ID: 7726) | " + status + " | " + time + " | " + message
       : "No unusual demo readings. Last check: " + time;
   }
 }
