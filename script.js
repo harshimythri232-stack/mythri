@@ -7,37 +7,56 @@ function updateTime() {
 updateTime();
 setInterval(updateTime, 1000);
 
+function showGpsError(error) {
+  const status = document.getElementById("gpsStatus");
+  const device = document.getElementById("gpsDeviceStatus");
+  const messages = {
+    1: "Location permission blocked. Allow location for this website in browser settings, then try again.",
+    2: "Your device could not find a location. Turn on Location Services and enable Wi-Fi or mobile data.",
+    3: "Location timed out. Move near a window or try again."
+  };
+  status.textContent = messages[error.code] || "Location could not be read. Please try again.";
+  device.textContent = "Not connected";
+}
+
+function showGpsPosition(position) {
+  const lat = position.coords.latitude;
+  const lon = position.coords.longitude;
+  document.getElementById("location").textContent = "Live device location";
+  document.getElementById("coordinates").textContent = lat.toFixed(6) + ", " + lon.toFixed(6);
+  document.getElementById("gpsAccuracy").textContent = "±" + Math.round(position.coords.accuracy) + " metres";
+  document.getElementById("gpsUpdated").textContent = new Date(position.timestamp).toLocaleTimeString();
+  document.getElementById("gpsDeviceStatus").textContent = "Active";
+  document.getElementById("gpsStatus").textContent = "Location received successfully";
+  document.getElementById("connectionStatus").textContent = "GPS CONNECTED";
+}
+
 function startGPS() {
   const status = document.getElementById("gpsStatus");
-  if (!("geolocation" in navigator)) {
-    status.textContent = "GPS is not supported by this browser";
+  if (!window.isSecureContext) {
+    status.textContent = "Open the website using its https:// address. Location is blocked on insecure pages.";
     return;
   }
-  status.textContent = "Requesting location permission...";
-  document.getElementById("gpsButton").textContent = "Refresh live location";
+  if (!navigator.geolocation) {
+    status.textContent = "This browser does not support location. Try Chrome or Edge.";
+    return;
+  }
+  status.textContent = "Asking your device for location. Please allow the browser prompt.";
+  document.getElementById("gpsButton").textContent = "Retry / refresh location";
+  document.getElementById("gpsDeviceStatus").textContent = "Connecting...";
   if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
-  gpsWatchId = navigator.geolocation.watchPosition(
+
+  navigator.geolocation.getCurrentPosition(
     position => {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
-      document.getElementById("location").textContent = "Live device location";
-      document.getElementById("coordinates").textContent = lat.toFixed(5) + ", " + lon.toFixed(5);
-      document.getElementById("gpsAccuracy").textContent = "±" + Math.round(position.coords.accuracy) + " metres";
-      document.getElementById("gpsUpdated").textContent = new Date(position.timestamp).toLocaleTimeString();
-      document.getElementById("gpsDeviceStatus").textContent = "Active";
-      status.textContent = "Live GPS active";
-      document.getElementById("connectionStatus").textContent = "GPS CONNECTED";
+      showGpsPosition(position);
+      gpsWatchId = navigator.geolocation.watchPosition(showGpsPosition, showGpsError, {
+        enableHighAccuracy: false,
+        maximumAge: 10000,
+        timeout: 30000
+      });
     },
-    error => {
-      const messages = {
-        1: "Permission denied. Allow location in browser settings.",
-        2: "Location unavailable. Check device location settings.",
-        3: "Location request timed out. Try again."
-      };
-      status.textContent = messages[error.code] || "Could not get location";
-      document.getElementById("gpsDeviceStatus").textContent = "Unavailable";
-    },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    showGpsError,
+    { enableHighAccuracy: false, maximumAge: 0, timeout: 30000 }
   );
 }
 
