@@ -59,7 +59,6 @@ function analyseSafety(data) {
   ["heartRate","bodyTemp","oxygen","steps","sleep","environmentTemp","humidity"].forEach(key => {
     document.getElementById(key).textContent = data[key];
   });
-  document.getElementById("movement").textContent = data.movement || "Not measured";
   document.getElementById("healthStatus").textContent = data.heartRate > 120 || data.bodyTemp > 38 ? "Review demo values" : "Demo values normal";
   document.getElementById("environmentStatus").textContent = data.environmentTemp > 40 || data.humidity > 85 ? "Review demo values" : "Demo values normal";
   const explanation = reasons.length ? "Demo analysis: " + reasons.join(", ") + ". This is not a medical diagnosis." : "Demo readings are within the project's demonstration ranges. No real health sensor is connected.";
