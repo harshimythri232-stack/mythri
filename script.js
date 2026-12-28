@@ -10,6 +10,8 @@ setInterval(updateTime, 1000);
 window.addEventListener("DOMContentLoaded", () => {
   const gpsButton = document.getElementById("gpsButton");
   if (gpsButton) gpsButton.addEventListener("click", startGPS);
+  const soundButton = document.getElementById("soundTestButton");
+  if (soundButton) soundButton.addEventListener("click", enableAndTestSound);
 });
 
 function showGpsError(error) {
@@ -103,33 +105,62 @@ function simulateEmergency() {
 }
 let alertAudioContext = null;
 
-function playAlertSound(status) {
+async function playAlertSound(status) {
   if (status === "SAFE") return;
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
+    if (!AudioContextClass) {
+      document.getElementById("soundStatus").textContent = "Sound is not supported by this browser.";
+      return;
+    }
     if (!alertAudioContext) alertAudioContext = new AudioContextClass();
-    alertAudioContext.resume();
+    if (alertAudioContext.state !== "running") await alertAudioContext.resume();
     const emergency = status === "EMERGENCY DEMO";
-    const count = emergency ? 4 : 2;
-    const frequency = emergency ? 920 : 640;
-    const now = alertAudioContext.currentTime;
+    const count = emergency ? 5 : 3;
+    const frequency = emergency ? 980 : 680;
+    const now = alertAudioContext.currentTime + 0.03;
     for (let i = 0; i < count; i++) {
       const oscillator = alertAudioContext.createOscillator();
       const gain = alertAudioContext.createGain();
-      const start = now + i * (emergency ? 0.24 : 0.42);
-      oscillator.type = "sine";
+      const start = now + i * (emergency ? 0.28 : 0.48);
+      oscillator.type = "square";
       oscillator.frequency.value = frequency;
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
       oscillator.connect(gain);
       gain.connect(alertAudioContext.destination);
       oscillator.start(start);
-      oscillator.stop(start + 0.18);
+      oscillator.stop(start + 0.2);
     }
+    document.getElementById("soundStatus").textContent = emergency ? "Emergency alarm played" : "Warning alarm played";
   } catch (error) {
+    document.getElementById("soundStatus").textContent = "Sound blocked. Check browser tab and computer volume.";
     console.warn("Alert sound could not play", error);
+  }
+}
+
+async function enableAndTestSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) {
+      document.getElementById("soundStatus").textContent = "This browser does not support alert sound.";
+      return;
+    }
+    if (!alertAudioContext) alertAudioContext = new AudioContextClass();
+    if (alertAudioContext.state !== "running") await alertAudioContext.resume();
+    const oscillator = alertAudioContext.createOscillator();
+    const gain = alertAudioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = 800;
+    gain.gain.value = 0.15;
+    oscillator.connect(gain);
+    gain.connect(alertAudioContext.destination);
+    oscillator.start();
+    oscillator.stop(alertAudioContext.currentTime + 0.35);
+    document.getElementById("soundStatus").textContent = "Sound enabled. Test beep played.";
+  } catch (error) {
+    document.getElementById("soundStatus").textContent = "Could not play sound. Check browser and computer volume.";
   }
 }
 
