@@ -101,7 +101,40 @@ function simulateWarning() {
 function simulateEmergency() {
   analyseSafety({heartRate:145,bodyTemp:38.8,oxygen:88,steps:2450,sleep:3.5,environmentTemp:42,humidity:90,movement:"Stopped",emergency:true});
 }
+let alertAudioContext = null;
+
+function playAlertSound(status) {
+  if (status === "SAFE") return;
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!alertAudioContext) alertAudioContext = new AudioContextClass();
+    alertAudioContext.resume();
+    const emergency = status === "EMERGENCY DEMO";
+    const count = emergency ? 4 : 2;
+    const frequency = emergency ? 920 : 640;
+    const now = alertAudioContext.currentTime;
+    for (let i = 0; i < count; i++) {
+      const oscillator = alertAudioContext.createOscillator();
+      const gain = alertAudioContext.createGain();
+      const start = now + i * (emergency ? 0.24 : 0.42);
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
+      oscillator.connect(gain);
+      gain.connect(alertAudioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + 0.18);
+    }
+  } catch (error) {
+    console.warn("Alert sound could not play", error);
+  }
+}
+
 function addEvent(status, message) {
+  if (status !== "SAFE") playAlertSound(status);
   const time = new Date().toLocaleTimeString();
   events.unshift({time,status,message});
   events = events.slice(0,10);
