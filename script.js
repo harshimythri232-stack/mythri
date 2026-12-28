@@ -115,31 +115,39 @@ async function playAlertSound(status) {
     }
     if (!alertAudioContext) alertAudioContext = new AudioContextClass();
     if (alertAudioContext.state !== "running") await alertAudioContext.resume();
+
     const emergency = status === "EMERGENCY DEMO";
-    const count = emergency ? 5 : 3;
-    const frequency = emergency ? 980 : 680;
-    const now = alertAudioContext.currentTime + 0.03;
-    for (let i = 0; i < count; i++) {
-      const oscillator = alertAudioContext.createOscillator();
-      const gain = alertAudioContext.createGain();
-      const start = now + i * (emergency ? 0.28 : 0.48);
-      oscillator.type = "square";
-      oscillator.frequency.value = frequency;
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
-      oscillator.connect(gain);
-      gain.connect(alertAudioContext.destination);
-      oscillator.start(start);
-      oscillator.stop(start + 0.2);
+    const warningNotes = [660, 784, 988, 784, 660];
+    const emergencyNotes = [880, 1175, 988, 1319, 1175, 880, 1319, 1175];
+    const notes = emergency ? emergencyNotes : warningNotes;
+    const beat = emergency ? 0.19 : 0.34;
+    const repeats = emergency ? 3 : 2;
+    const now = alertAudioContext.currentTime + 0.05;
+
+    for (let repeat = 0; repeat < repeats; repeat++) {
+      notes.forEach((frequency, index) => {
+        const oscillator = alertAudioContext.createOscillator();
+        const gain = alertAudioContext.createGain();
+        const noteStart = now + (repeat * notes.length + index) * beat;
+        oscillator.type = emergency ? "sawtooth" : "triangle";
+        oscillator.frequency.setValueAtTime(frequency, noteStart);
+        gain.gain.setValueAtTime(0.0001, noteStart);
+        gain.gain.exponentialRampToValueAtTime(emergency ? 0.16 : 0.11, noteStart + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, noteStart + beat * 0.82);
+        oscillator.connect(gain);
+        gain.connect(alertAudioContext.destination);
+        oscillator.start(noteStart);
+        oscillator.stop(noteStart + beat * 0.85);
+      });
     }
-    document.getElementById("soundStatus").textContent = emergency ? "Emergency alarm played" : "Warning alarm played";
+    document.getElementById("soundStatus").textContent = emergency
+      ? "Emergency musical alarm played"
+      : "Warning musical alarm played";
   } catch (error) {
-    document.getElementById("soundStatus").textContent = "Sound blocked. Check browser tab and computer volume.";
+    document.getElementById("soundStatus").textContent = "Sound blocked. Click Enable / Test Alert Sound first and check volume.";
     console.warn("Alert sound could not play", error);
   }
 }
-
 async function enableAndTestSound() {
   try {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
